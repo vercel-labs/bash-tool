@@ -9,7 +9,10 @@ export interface CommandResult {
 }
 
 export interface Sandbox {
-  executeCommand(command: string): Promise<CommandResult>;
+  executeCommand(
+    command: string,
+    options?: { signal?: AbortSignal },
+  ): Promise<CommandResult>;
   readFile(path: string): Promise<string>;
   writeFiles(
     files: Array<{ path: string; content: string | Buffer }>,

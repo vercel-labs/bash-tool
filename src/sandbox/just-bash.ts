@@ -5,7 +5,10 @@ import type { CommandResult, Sandbox } from "../types.js";
  * This allows proper typing without requiring the full class.
  */
 export interface JustBashLike {
-  exec: (command: string) => Promise<{
+  exec: (
+    command: string,
+    options?: { signal?: AbortSignal },
+  ) => Promise<{
     stdout: string;
     stderr: string;
     exitCode: number;
@@ -78,8 +81,11 @@ export async function createJustBashSandbox(
   return {
     mountPoint,
 
-    async executeCommand(command: string): Promise<CommandResult> {
-      const result = await bashEnv.exec(command);
+    async executeCommand(
+      command: string,
+      execOptions?: { signal?: AbortSignal },
+    ): Promise<CommandResult> {
+      const result = await bashEnv.exec(command, execOptions);
       return {
         stdout: result.stdout,
         stderr: result.stderr,
@@ -120,8 +126,11 @@ export function isJustBash(obj: unknown): obj is JustBashLike {
  */
 export function wrapJustBash(bashInstance: JustBashLike): Sandbox {
   return {
-    async executeCommand(command: string): Promise<CommandResult> {
-      const result = await bashInstance.exec(command);
+    async executeCommand(
+      command: string,
+      options?: { signal?: AbortSignal },
+    ): Promise<CommandResult> {
+      const result = await bashInstance.exec(command, options);
       return {
         stdout: result.stdout,
         stderr: result.stderr,

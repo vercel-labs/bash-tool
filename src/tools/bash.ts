@@ -145,7 +145,7 @@ export function createBashExecuteTool(
   return tool({
     description: generateDescription(options),
     inputSchema: bashSchema,
-    execute: async ({ command: originalCommand }) => {
+    execute: async ({ command: originalCommand }, { abortSignal }) => {
       // Allow modification of command before execution
       let command = originalCommand;
       if (onBeforeBashCall) {
@@ -181,7 +181,9 @@ export function createBashExecuteTool(
       }
 
       // Execute the command
-      let result = await sandbox.executeCommand(fullCommand);
+      let result = await sandbox.executeCommand(fullCommand, {
+        signal: abortSignal,
+      });
 
       // Truncate output if needed
       result = {
