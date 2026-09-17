@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { Bash } from "just-bash";
 import { afterEach, assert, beforeEach, describe, expect, it } from "vitest";
 import { createBashTool } from "./tool.js";
 import type { CommandResult } from "./types.js";
@@ -26,6 +27,25 @@ describe("createBashTool integration", () => {
     "package.json": '{"name": "test-project", "version": "1.0.0"}',
     "README.md": "# Test Project\n\nThis is a test project.",
   };
+
+  it.each([
+    false,
+    true,
+  ])("forwards an aborted signal (provided sandbox: %s)", async (provided) => {
+    const { bash, sandbox } = await createBashTool({
+      files: { "evidence.txt": "original" },
+      sandbox: provided ? new Bash() : undefined,
+    });
+    assert(bash.execute);
+
+    const result = await bash.execute(
+      { command: "echo changed > evidence.txt" },
+      { ...opts, abortSignal: AbortSignal.abort() },
+    );
+
+    expect(result).toMatchObject({ exitCode: 124 });
+    expect(await sandbox.readFile("/workspace/evidence.txt")).toBe("original");
+  });
 
   describe("ls command", () => {
     it("ls -la lists files with details", async () => {

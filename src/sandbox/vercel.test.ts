@@ -38,11 +38,12 @@ describe("isVercelSandbox", () => {
 
 describe("wrapVercelSandbox", () => {
   it("wraps executeCommand using runCommand", async () => {
-    const mockRunCommand = vi.fn().mockResolvedValue({
+    const commandResult = {
       exitCode: 0,
       stdout: vi.fn().mockResolvedValue("output"),
       stderr: vi.fn().mockResolvedValue(""),
-    });
+    };
+    const mockRunCommand = vi.fn().mockResolvedValue(commandResult);
 
     const mockVercelSandbox: VercelSandboxLike = {
       sandboxId: "sbx-123",
@@ -52,9 +53,14 @@ describe("wrapVercelSandbox", () => {
     };
 
     const sandbox = wrapVercelSandbox(mockVercelSandbox);
-    const result = await sandbox.executeCommand("ls -la");
+    const signal = new AbortController().signal;
+    const result = await sandbox.executeCommand("ls -la", { signal });
 
-    expect(mockRunCommand).toHaveBeenCalledWith("bash", ["-c", "ls -la"]);
+    expect(mockRunCommand).toHaveBeenCalledWith("bash", ["-c", "ls -la"], {
+      signal,
+    });
+    expect(commandResult.stdout).toHaveBeenCalledWith({ signal });
+    expect(commandResult.stderr).toHaveBeenCalledWith({ signal });
     expect(result).toEqual({ stdout: "output", stderr: "", exitCode: 0 });
   });
 

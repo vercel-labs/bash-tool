@@ -9,6 +9,7 @@ export interface VercelSandboxLike {
   runCommand: (
     command: string,
     args?: string[],
+    opts?: { signal?: AbortSignal },
   ) => Promise<{
     exitCode: number;
     stdout: (opts?: { signal?: AbortSignal }) => Promise<string>;
@@ -49,11 +50,18 @@ async function streamToString(stream: NodeJS.ReadableStream): Promise<string> {
  */
 export function wrapVercelSandbox(vercelSandbox: VercelSandboxLike): Sandbox {
   return {
-    async executeCommand(command: string): Promise<CommandResult> {
-      const result = await vercelSandbox.runCommand("bash", ["-c", command]);
+    async executeCommand(
+      command: string,
+      options?: { signal?: AbortSignal },
+    ): Promise<CommandResult> {
+      const result = await vercelSandbox.runCommand(
+        "bash",
+        ["-c", command],
+        options,
+      );
       const [stdout, stderr] = await Promise.all([
-        result.stdout(),
-        result.stderr(),
+        result.stdout(options),
+        result.stderr(options),
       ]);
       return {
         stdout,
