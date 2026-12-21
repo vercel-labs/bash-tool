@@ -59,7 +59,7 @@
     "fast-glob": "^3.3.2",
     "just-bash": "^3.0.1",
     "yaml": "^2.8.3",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.11",
